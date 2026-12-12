@@ -1,0 +1,26 @@
+# Fast checks on every push and pull request. No model, no API key, about 30 seconds.
+name: tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Pipeline smoke test (fake model)
+        run: python run_eval.py --dry-run --limit 10 --out /tmp/dry
+
+      - name: Dashboard builds
+        run: python build_dashboard.py --results /tmp/dry --out /tmp/site

@@ -1,0 +1,112 @@
+# Runs every prompt against several free open-source models, then publishes
+# the dashboard to GitHub Pages. Free for public repositories.
+# One-time setup: Settings -> Pages -> Source: "GitHub Actions".
+name: evals
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "prompts/**"
+      - "data/**"
+      - "promptlab/**"
+      - "run_eval.py"
+      - "build_dashboard.py"
+      - "dashboard/**"
+      - ".github/workflows/evals.yml"
+  workflow_dispatch: # adds a "Run workflow" button in the Actions tab
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals
+  cancel-in-progress: true
+
+jobs:
+  eval:
+    name: eval (${{ matrix.model }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false # one model failing shouldn't cancel the others
+      matrix:
+        model: ["qwen2.5:1.5b", "qwen2.5:3b", "llama3.2:3b", "gemma3:1b"]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install Ollama
+        run: |
+          command -v zstd >/dev/null || (sudo apt-get update -q && sudo apt-get install -y -q zstd)
+          curl -fsSL https://ollama.com/install.sh | sh
+
+      - name: Start Ollama and download the model
+        run: |
+          if ! curl -sf http://localhost:11434/api/version >/dev/null; then
+            nohup ollama serve > ollama.log 2>&1 &
+          fi
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:11434/api/version >/dev/null && break
+            sleep 2
+          done
+          ollama pull "${{ matrix.model }}"
+
+      - name: Run evals
+        run: python run_eval.py --model "${{ matrix.model }}"
+
+      - name: Add the report to the run summary
+        if: always()
+        run: cat results/*.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: results-${{ strategy.job-index }}
+          path: results/
+          if-no-files-found: ignore
+
+      - name: Show the Ollama log if something failed
+        if: failure()
+        run: tail -n 50 ollama.log || true
+
+  dashboard:
+    needs: eval
+    if: ${{ !cancelled() }} # build from whichever models finished
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: results-*
+          path: results
+          merge-multiple: true
+
+      - run: python build_dashboard.py
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: dashboard
+    if: ${{ !cancelled() && needs.dashboard.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

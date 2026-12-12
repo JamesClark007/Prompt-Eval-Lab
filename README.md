@@ -1,11 +1,11 @@
 # Prompt Eval Lab
 
-[![tests](https://github.com/JamesClark007/prompt-eval-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/JamesClark007/prompt-eval-lab/actions/workflows/tests.yml)
-[![evals](https://github.com/JamesClark007/prompt-eval-lab/actions/workflows/evals.yml/badge.svg)](https://github.com/JamesClark007/prompt-eval-lab/actions/workflows/evals.yml)
+[![tests](https://github.com/JamesClark007/Prompt-Eval-Lab/actions/workflows/tests.yml/badge.svg)](https://github.com/JamesClark007/Prompt-Eval-Lab/actions/workflows/tests.yml)
+[![evals](https://github.com/JamesClark007/Prompt-Eval-Lab/actions/workflows/evals.yml/badge.svg)](https://github.com/JamesClark007/Prompt-Eval-Lab/actions/workflows/evals.yml)
 
 **Prompts treated like code: versioned, tested against labeled data, red-teamed, and checked for statistical significance. It runs automatically on free open-source models.**
 
-**[Live results dashboard](https://JamesClark007.github.io/prompt-eval-lab/)**
+**[Live results dashboard](https://JamesClark007.github.io/Prompt-Eval-Lab/)**
 
 Most prompt changes get judged by reading a few outputs and deciding they "look better." This project measures them. Four versions of a support-ticket triage prompt are scored on 60 hand-labeled tickets across four open-source LLMs. Every push to `main` re-runs the full suite in GitHub Actions and republishes the dashboard. It costs $0, with no API keys and no paid services.
 
@@ -91,7 +91,7 @@ python -m unittest discover -s tests -v      # unit tests, including a fake HTTP
 1. Push this repo to GitHub as a **public** repository (Actions minutes are free for public repos).
 2. Go to **Settings → Pages → Source** and choose **GitHub Actions**.
 3. Go to **Actions → evals → Run workflow**.
-4. When it finishes, the dashboard is at `https://<JamesClark007>.github.io/<repo-name>/`. The run's Summary page also shows each model's report.
+4. When it finishes, the dashboard is at `https://JamesClark007.github.io/Prompt-Eval-Lab/`. The run's Summary page also shows each model's report.
 
 ## Design decisions
 
