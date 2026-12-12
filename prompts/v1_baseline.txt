@@ -1,0 +1,9 @@
+Classify the following customer support ticket.
+
+Categories: billing, technical, account, shipping, other
+Priorities: low, medium, high, urgent
+
+Respond in JSON with the keys "category" and "priority".
+
+Ticket:
+{{TICKET}}

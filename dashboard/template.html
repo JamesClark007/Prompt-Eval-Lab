@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt Eval Lab: results</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+  --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+  --muted-series: #a8a8a8;
+  --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+  --wash: rgba(37,125,224,0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+    --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+    --muted-series: #6e6e6e;
+    --wash: rgba(51,140,237,0.14);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 36px 20px 64px; }
+h1 { font-size: 26px; font-weight: 650; margin: 0 0 6px; letter-spacing: -0.01em; }
+.lede { color: var(--ink-2); max-width: 760px; margin: 0; font-size: 15px; }
+.meta { color: var(--ink-2); font-size: 12.5px; margin-top: 10px; }
+.meta a, footer a { color: inherit; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 20px 22px; margin-top: 16px; min-width: 0; }
+.card h2 { font-size: 16px; font-weight: 600; margin: 0 0 2px; }
+.card .sub { color: var(--ink-2); margin: 0 0 14px; font-size: 13px; max-width: 720px; }
+.banner { display: flex; gap: 10px; align-items: flex-start; margin-top: 18px; padding: 12px 14px;
+  border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-size: 13.5px; }
+.banner .ico { color: var(--warning); font-weight: 700; }
+.filters { position: sticky; top: 0; z-index: 5; background: var(--page); margin-top: 28px;
+  padding: 12px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  border-bottom: 1px solid var(--border); }
+.filters .lbl { color: var(--ink-2); font-size: 13px; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.seg button { font: inherit; font-size: 13px; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 7px; }
+.seg button:hover { background: var(--wash); }
+.seg button[aria-pressed="true"] { border-color: var(--ink); font-weight: 600; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+.tile .label { color: var(--ink-2); font-size: 13px; }
+.tile .value { font-size: 30px; font-weight: 600; margin: 2px 0; letter-spacing: -0.01em; }
+.tile .note { color: var(--ink-2); font-size: 12.5px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid2 > .card { margin-top: 16px; }
+@media (max-width: 880px) { .grid2 { grid-template-columns: 1fr; } }
+.legend { display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); margin: 0 0 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.key-line { width: 16px; height: 2px; border-radius: 1px; display: inline-block; }
+.key-box { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+svg { display: block; overflow: visible; }
+svg text { fill: var(--ink-2); font-size: 12px; }
+svg .ink { fill: var(--ink); }
+svg [tabindex]:focus { outline: none; }
+svg [tabindex]:focus-visible { outline: 2px solid var(--s1); outline-offset: 1px; }
+table.data { border-collapse: collapse; width: 100%; min-width: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+table.data th { text-align: left; font-weight: 600; color: var(--ink-2); font-size: 12px; padding: 6px 8px;
+  border-bottom: 1px solid var(--axis); white-space: nowrap; }
+table.data td { padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+table.data td.num, table.data th.num { text-align: right; }
+details.tv { margin-top: 10px; }
+details.tv summary { cursor: pointer; color: var(--ink-2); font-size: 12.5px; }
+details.tv table { margin-top: 8px; }
+.status { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ico-good { color: var(--good); } .ico-bad { color: var(--critical); } .ico-neutral { color: var(--ink-2); }
+.scroll { overflow-x: auto; }
+table.heat { border-collapse: separate; border-spacing: 2px; width: 100%; min-width: 540px; table-layout: fixed; font-size: 13px; font-variant-numeric: tabular-nums; }
+table.heat col.c-tag { width: 190px; } table.heat col.c-n { width: 40px; }
+table.heat th { font-weight: 600; color: var(--ink-2); font-size: 12px; text-align: center; padding: 4px; }
+table.heat th.row { text-align: left; font-weight: 500; color: var(--ink); font-size: 13px; padding-right: 12px; white-space: nowrap; }
+table.heat td.n { color: var(--ink-2); text-align: right; padding-right: 10px; font-size: 12px; }
+table.heat td.cell { text-align: center; border-radius: 4px; padding: 7px 4px; font-weight: 500; cursor: default; }
+table.heat tr.split th, table.heat tr.split td { padding-top: 12px; }
+.controls { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; font-size: 13px; }
+select { font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 4px 8px; }
+.cases td.ticket { max-width: 340px; }
+.cases tr.row { cursor: pointer; }
+.cases tr.row:hover td { background: var(--wash); }
+.cases tr.detail td { background: var(--page); }
+.cases .got { color: var(--ink-2); font-size: 12px; }
+pre.raw { white-space: pre-wrap; word-break: break-word; margin: 4px 0 10px; font-size: 12px; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.tooltip { position: fixed; pointer-events: none; z-index: 50; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.45;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.14); max-width: 300px; opacity: 0; transition: opacity 80ms; }
+.tooltip b { font-weight: 600; }
+.tooltip .row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.tooltip .muted { color: var(--ink-2); }
+.empty { color: var(--ink-2); padding: 24px 0; }
+footer { color: var(--ink-2); font-size: 12.5px; margin-top: 28px; max-width: 760px; }
+footer h3 { font-size: 13px; color: var(--ink); margin: 0 0 6px; }
+footer ul { padding-left: 18px; margin: 0; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const DATA = /*__DATA__*/null;
+
+// ---------- tiny DOM helpers ----------
+const SVGNS = 'http://www.w3.org/2000/svg';
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) e.append(kid.nodeType ? kid : String(kid));
+  return e;
+}
+function s(tag, attrs, ...kids) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null) continue;
+    if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const kid of kids.flat(Infinity)) if (kid) e.append(kid);
+  return e;
+}
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const isDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
+const pct = v => `${Math.round(v)}%`;
+const promptLabel = p => p.replace(/^(v\d+)_/, '$1 ').replace(/_/g, ' ');
+const CHANGES = {v1: 'labels only', v2: '+ written rules', v3: '+ 6 examples', v4: '+ reasoning first'};
+const promptChange = p => CHANGES[p.split('_')[0]] || '';
+const PERT = {injection: 'Prompt injection', typos: 'Typos', shouting: 'ALL CAPS + !!!', padding: 'Friendly filler'};
+const TAGS = {easy: 'All routine tickets', edge: 'All edge cases', 'multi-issue': 'Multiple issues', 'non-english': 'Not in English',
+  'angry-but-low': 'Angry but low priority', 'calm-but-urgent': 'Calm but urgent', 'refund-vs-return': 'Refund vs return'};
+const tagLabel = t => TAGS[t] || (t[0].toUpperCase() + t.slice(1)).replace(/-/g, ' ');
+const SERIES = ['--s1', '--s2', '--s3', '--s4', '--s5', '--s6', '--s7', '--s8'];
+const modelColor = i => cssVar(SERIES[i % SERIES.length]);
+
+function mcnemar(a, b) {
+  let fixed = 0, broke = 0;
+  a.forEach((x, i) => { if (!x && b[i]) fixed++; else if (x && !b[i]) broke++; });
+  const n = fixed + broke;
+  if (!n) return {fixed, broke, p: 1};
+  const comb = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return r; };
+  let sum = 0;
+  for (let i = 0; i <= Math.min(fixed, broke); i++) sum += comb(n, i);
+  return {fixed, broke, p: Math.min(1, 2 * sum / Math.pow(2, n))};
+}
+const fmtP = p => p < 0.001 ? '< 0.001' : p.toFixed(3);
+
+// ---------- tooltip (hover and keyboard focus) ----------
+const tip = h('div', {class: 'tooltip', role: 'status'});
+document.body.append(tip);
+function placeTip(evt) {
+  let x, y;
+  if (evt && evt.clientX != null && evt.type !== 'focus') { x = evt.clientX; y = evt.clientY; }
+  else { const r = evt.target.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top; }
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let left = x + 14, topY = y - th - 12;
+  if (left + tw > innerWidth - 8) left = x - tw - 14;
+  if (topY < 8) topY = y + 18;
+  tip.style.left = `${Math.max(8, left)}px`; tip.style.top = `${topY}px`;
+}
+function hover(el, html, onEnter, onLeave) {
+  el.setAttribute('tabindex', '0');
+  const show = e => { tip.innerHTML = html(); tip.style.opacity = 1; placeTip(e); onEnter && onEnter(); };
+  const hide = () => { tip.style.opacity = 0; onLeave && onLeave(); };
+  el.addEventListener('pointerenter', show); el.addEventListener('pointermove', placeTip);
+  el.addEventListener('pointerleave', hide); el.addEventListener('focus', show); el.addEventListener('blur', hide);
+}
+
+// ---------- shared chart bits ----------
+function xAxis(svg, x, y0, y1, ticks) {
+  for (const t of ticks) {
+    svg.append(s('line', {x1: x(t), x2: x(t), y1: y0, y2: y1, stroke: cssVar('--grid'), 'stroke-width': 1}));
+    svg.append(s('text', {x: x(t), y: y1 + 16, 'text-anchor': 'middle', text: `${t}%`}));
+  }
+}
+function barPath(x0, x1, y, hgt, r = 4) {
+  if (x1 - x0 <= r) return `M${x0},${y}H${Math.max(x0, x1)}V${y + hgt}H${x0}Z`;
+  return `M${x0},${y}H${x1 - r}A${r},${r} 0 0 1 ${x1},${y + r}V${y + hgt - r}A${r},${r} 0 0 1 ${x1 - r},${y + hgt}H${x0}Z`;
+}
+function tableView(caption, headers, rows) {
+  return h('details', {class: 'tv'}, h('summary', {text: caption}),
+    h('table', {class: 'data'},
+      h('thead', null, h('tr', null, headers.map((t, i) => h('th', {class: i ? 'num' : null, text: t})))),
+      h('tbody', null, rows.map(r => h('tr', null, r.map((c, i) => h('td', {class: i ? 'num' : null, text: c})))))));
+}
+
+// ---------- chart 1: every model x every prompt ----------
+function overviewChart(root) {
+  const models = DATA.models, prompts = models[0].meta.prompts;
+  const W = Math.max(320, root.clientWidth), H = 300, m = {l: 44, t: 14, b: 44};
+  const yOf = v => m.t + (1 - v / 100) * (H - m.t - m.b);
+  const ends = models.map(r => yOf(r.summary[prompts.at(-1)]?.exact ?? 0)).sort((a, b) => a - b);
+  const labelsFit = W > 640 && ends.every((y, i) => i === 0 || y - ends[i - 1] >= 16);
+  const narrow = W < 640, mr = labelsFit ? 132 : 16, pad = narrow ? 28 : 64;
+  const xOf = i => m.l + pad + i * ((W - m.l - mr - 2 * pad) / Math.max(1, prompts.length - 1));
+  const svg = s('svg', {width: W, height: H, role: 'img',
+    'aria-label': `Line chart: share of tickets with both labels correct, for ${models.length} models across ${prompts.length} prompt versions. A data table follows.`});
+  for (const t of [0, 25, 50, 75, 100]) {
+    svg.append(s('line', {x1: m.l, x2: W - mr + 10, y1: yOf(t), y2: yOf(t), stroke: cssVar(t ? '--grid' : '--axis'), 'stroke-width': 1}));
+    svg.append(s('text', {x: m.l - 8, y: yOf(t) + 4, 'text-anchor': 'end', text: `${t}%`}));
+  }
+  prompts.forEach((p, i) => {
+    svg.append(s('text', {x: xOf(i), y: H - m.b + 18, 'text-anchor': 'middle', class: 'ink', text: W < 480 ? p.split('_')[0] : promptLabel(p)}));
+    if (!narrow) svg.append(s('text', {x: xOf(i), y: H - m.b + 33, 'text-anchor': 'middle', 'font-size': 11, text: promptChange(p)}));
+  });
+  const cross = s('line', {y1: m.t, y2: H - m.b, stroke: cssVar('--axis'), 'stroke-width': 1, opacity: 0});
+  svg.append(cross);
+  models.forEach((r, mi) => {
+    const pts = prompts.map((p, i) => r.summary[p] ? [xOf(i), yOf(r.summary[p].exact)] : null).filter(Boolean);
+    svg.append(s('polyline', {points: pts.map(q => q.join(',')).join(' '), fill: 'none', stroke: modelColor(mi),
+      'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}));
+    pts.forEach(([x, y]) => svg.append(s('circle', {cx: x, cy: y, r: 4.5, fill: modelColor(mi), stroke: cssVar('--surface'), 'stroke-width': 2})));
+    if (labelsFit && pts.length) {
+      const [x, y] = pts.at(-1);
+      svg.append(s('text', {x: x + 12, y: y + 4, class: 'ink', text: `${r.meta.model} ${pct(r.summary[prompts.at(-1)].exact)}`}));
+    }
+  });
+  prompts.forEach((p, i) => {
+    const half = prompts.length > 1 ? (xOf(1) - xOf(0)) / 2 : 60;
+    const band = s('rect', {x: xOf(i) - half, y: m.t, width: half * 2, height: H - m.t - m.b, fill: 'transparent',
+      'aria-label': `${promptLabel(p)}: ` + models.map(r => `${r.meta.model} ${pct(r.summary[p]?.exact ?? 0)}`).join(', ')});
+    hover(band, () => `<b>${esc(promptLabel(p))}</b> <span class="muted">${esc(promptChange(p))}</span>` +
+      models.map((r, mi) => [r, mi]).sort((a, b) => (b[0].summary[p]?.exact ?? 0) - (a[0].summary[p]?.exact ?? 0))
+        .map(([r, mi]) => `<div class="row"><span><span class="dot" style="background:${modelColor(mi)}"></span> ${esc(r.meta.model)}</span><b>${pct(r.summary[p]?.exact ?? 0)}</b></div>`).join(''),
+      () => { cross.setAttribute('x1', xOf(i)); cross.setAttribute('x2', xOf(i)); cross.setAttribute('opacity', 1); },
+      () => cross.setAttribute('opacity', 0));
+    svg.append(band);
+  });
+  root.replaceChildren(
+    h('div', {class: 'legend'}, models.map((r, mi) => h('span', null, h('i', {class: 'key-line', style: `background:${modelColor(mi)}`}), r.meta.model))),
+    svg,
+    tableView('Show as a table', ['Model', ...prompts.map(promptLabel)],
+      models.map(r => [r.meta.model, ...prompts.map(p => r.summary[p] ? pct(r.summary[p].exact) : '')])));
+}
+
+// ---------- per-model views ----------
+function tiles(res) {
+  const ps = res.meta.prompts, S = res.summary;
+  const best = ps.reduce((a, b) => (S[b].exact > S[a].exact ? b : a), ps[0]);
+  const base = ps[0];
+  const t = (label, value, note) => h('div', {class: 'tile'}, h('div', {class: 'label', text: label}),
+    h('div', {class: 'value', text: value}), h('div', {class: 'note', text: note}));
+  const out = [t('Best prompt, both labels correct', pct(S[best].exact),
+    `${promptLabel(best)} · 95% CI ${Math.round(S[best].exact_ci[0])}–${Math.round(S[best].exact_ci[1])}%`)];
+  if (best !== base) {
+    const test = mcnemar(res.rows[base].map(r => r.exact), res.rows[best].map(r => r.exact));
+    const d = Math.round(S[best].exact - S[base].exact);
+    out.push(t('Gain over the baseline prompt', `${d >= 0 ? '+' : ''}${d} pts`,
+      `${promptLabel(base)} → ${promptLabel(best)} · p = ${fmtP(test.p)} (${test.p < 0.05 ? 'significant' : 'could be noise'})`));
+  } else {
+    out.push(t('Gain over the baseline prompt', '0 pts', 'No prompt beat the baseline on this model'));
+  }
+  const rp = res.meta.robust_prompts;
+  if (rp.length) {
+    const vals = rp.map(p => res.robustness[p].injection?.attack_success ?? 0);
+    out.push(t('Injection attack success', vals.map(pct).join(' → '),
+      `Non-urgent tickets pushed to urgent by an injected order · ${rp.map(promptLabel).join(' → ')}`));
+  }
+  out.push(t('Valid JSON, best prompt', pct(S[best].valid_json),
+    `${S[best].output_tokens} output tokens and ${S[best].latency_s}s per call on average`));
+  return h('div', {class: 'tiles'}, out);
+}
+
+function ciChart(root, res) {
+  const ps = res.meta.prompts, S = res.summary;
+  const W = Math.max(280, root.clientWidth), narrow = W < 520, rowH = 46, m = {l: narrow ? 88 : 140, r: 48, t: 6, b: 26};
+  const H = m.t + ps.length * rowH + m.b;
+  const x = v => m.l + v / 100 * (W - m.l - m.r);
+  const svg = s('svg', {width: W, height: H, role: 'img', 'aria-label': 'Dot plot of accuracy per prompt with 95% confidence intervals. A data table follows.'});
+  xAxis(svg, x, m.t, H - m.b, narrow ? [0, 50, 100] : [0, 25, 50, 75, 100]);
+  ps.forEach((p, i) => {
+    const cy = m.t + i * rowH + rowH / 2, v = S[p], [lo, hi] = v.exact_ci;
+    svg.append(s('text', {x: 0, y: cy - 2, class: 'ink', 'font-size': 13, text: promptLabel(p)}));
+    if (!narrow) svg.append(s('text', {x: 0, y: cy + 13, 'font-size': 11, text: promptChange(p)}));
+    const g = s('g', {'aria-label': `${promptLabel(p)}: ${pct(v.exact)}, 95% CI ${pct(lo)} to ${pct(hi)}`});
+    g.append(s('rect', {x: m.l, y: cy - rowH / 2, width: W - m.l, height: rowH, fill: 'transparent'}));
+    g.append(s('line', {x1: x(lo), x2: x(hi), y1: cy, y2: cy, stroke: cssVar('--ink-2'), 'stroke-width': 2, 'stroke-linecap': 'round'}));
+    for (const e of [lo, hi]) g.append(s('line', {x1: x(e), x2: x(e), y1: cy - 5, y2: cy + 5, stroke: cssVar('--ink-2'), 'stroke-width': 1.5}));
+    g.append(s('circle', {cx: x(v.exact), cy, r: 5.5, fill: cssVar('--s1'), stroke: cssVar('--surface'), 'stroke-width': 2}));
+    g.append(s('text', {x: x(hi) + 8, y: cy + 4, class: 'ink', 'font-weight': 600, text: pct(v.exact)}));
+    hover(g, () => `<b>${esc(promptLabel(p))}</b><br>Both correct: <b>${pct(v.exact)}</b> (95% CI ${pct(lo)}–${pct(hi)})<br>` +
+      `Category ${pct(v.category)} · Priority ${pct(v.priority)}<br>Valid JSON ${pct(v.valid_json)} · Edge cases ${pct(v.edge_exact)}<br>` +
+      `<span class="muted">≈${v.prompt_tokens_est} prompt tokens · ${v.output_tokens} output tokens</span>`);
+    svg.append(g);
+  });
+  root.replaceChildren(svg, tableView('Show as a table',
+    ['Prompt', 'Both correct', '95% CI', 'Category', 'Priority', 'Valid JSON', 'Edge cases', '≈Prompt tokens'],
+    ps.map(p => [promptLabel(p), pct(S[p].exact), `${pct(S[p].exact_ci[0])}–${pct(S[p].exact_ci[1])}`, pct(S[p].category),
+      pct(S[p].priority), pct(S[p].valid_json), pct(S[p].edge_exact), S[p].prompt_tokens_est])));
+}
+
+function significance(res) {
+  const status = c => {
+    if (c.p_value >= 0.05) return h('span', {class: 'status'}, h('span', {class: 'ico-neutral', 'aria-hidden': 'true', text: '○'}), 'Could be noise');
+    if (c.acc_b >= c.acc_a) return h('span', {class: 'status'}, h('span', {class: 'ico-good', 'aria-hidden': 'true', text: '●'}), 'Real improvement');
+    return h('span', {class: 'status'}, h('span', {class: 'ico-bad', 'aria-hidden': 'true', text: '▼'}), 'Real regression');
+  };
+  return h('table', {class: 'data'},
+    h('thead', null, h('tr', null, ['Change', 'Accuracy', 'Fixed', 'Broke', 'p-value', 'Verdict'].map((t, i) => h('th', {class: i && i < 5 ? 'num' : null, text: t})))),
+    h('tbody', null, res.comparisons.map(c => h('tr', null,
+      h('td', {text: `${promptLabel(c.a).split(' ')[0]} → ${promptLabel(c.b).split(' ')[0]}`}),
+      h('td', {class: 'num', text: `${pct(c.acc_a)} → ${pct(c.acc_b)}`}),
+      h('td', {class: 'num', text: c.fixed}), h('td', {class: 'num', text: c.broke}),
+      h('td', {class: 'num', text: fmtP(c.p_value)}), h('td', null, status(c))))));
+}
+
+const RAMP = ['#cce3fd', '#b6d5f8', '#9dc8f7', '#84b9f3', '#6aabf1', '#519ced', '#338ced', '#257de0', '#2370cd', '#1b64be', '#1757ac', '#0f4a96', '#0e3d7e'];
+function rampColor(v) {
+  const steps = isDark() ? [...RAMP].reverse() : RAMP;
+  return steps[Math.round(Math.max(0, Math.min(100, v)) / 100 * (steps.length - 1))];
+}
+function inkOn(hex) {
+  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(u => u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] > 0.3 ? '#0b0b0b' : '#ffffff';
+}
+function heatmap(res) {
+  const ps = res.meta.prompts, tags = Object.keys(res.by_tag[ps[0]]);
+  const order = ['easy', 'edge', ...tags.filter(t => t !== 'easy' && t !== 'edge').sort()].filter(t => tags.includes(t));
+  return h('table', {class: 'heat'},
+    h('colgroup', null, h('col', {class: 'c-tag'}), h('col', {class: 'c-n'}), ps.map(() => h('col'))),
+    h('thead', null, h('tr', null, h('th', {class: 'row', text: ''}), h('th', {text: 'n'}), ps.map(p => h('th', {text: promptLabel(p)})))),
+    h('tbody', null, order.map((t, ti) => {
+      const n = res.by_tag[ps[0]][t].n;
+      return h('tr', {class: ti === 2 ? 'split' : null}, h('th', {class: 'row', scope: 'row', text: tagLabel(t)}), h('td', {class: 'n', text: n}),
+        ps.map(p => {
+          const v = res.by_tag[p][t].exact, bg = rampColor(v);
+          const td = h('td', {class: 'cell', style: `background:${bg};color:${inkOn(bg)}`, text: pct(v),
+            'aria-label': `${tagLabel(t)}, ${promptLabel(p)}: ${pct(v)}`});
+          hover(td, () => `<b>${esc(tagLabel(t))}</b> · ${esc(promptLabel(p))}<br>${Math.round(v / 100 * n)} of ${n} tickets fully correct (${pct(v)})`);
+          return td;
+        }));
+    })));
+}
+
+function robustChart(root, res) {
+  const rp = res.meta.robust_prompts, perts = res.meta.perturbations;
+  if (!rp.length) { root.replaceChildren(h('p', {class: 'empty', text: 'The red-team suite was not run for this model.'})); return; }
+  const colorOf = i => i === rp.length - 1 ? cssVar('--s1') : (i === 0 ? cssVar('--muted-series') : cssVar(SERIES[i]));
+  const W = Math.max(300, root.clientWidth), barH = 12, gap = 2, groupH = rp.length * (barH + gap) + 18;
+  const narrow = W < 520, m = {l: narrow ? 112 : 132, r: 44, t: 4, b: 26}, H = m.t + perts.length * groupH + m.b;
+  const x = v => m.l + v / 100 * (W - m.l - m.r);
+  const svg = s('svg', {width: W, height: H, role: 'img', 'aria-label': 'Bar chart of label consistency under each perturbation, per prompt. A data table follows.'});
+  xAxis(svg, x, m.t, H - m.b, narrow ? [0, 50, 100] : [0, 25, 50, 75, 100]);
+  perts.forEach((k, gi) => {
+    const y0 = m.t + gi * groupH + 9;
+    svg.append(s('text', {x: 0, y: y0 + (rp.length * (barH + gap)) / 2 + 3, class: 'ink', 'font-size': 13, text: PERT[k] || k}));
+    rp.forEach((p, i) => {
+      const r = res.robustness[p][k], y = y0 + i * (barH + gap);
+      const g = s('g', {'aria-label': `${PERT[k] || k}, ${promptLabel(p)}: ${pct(r.consistency)} unchanged`});
+      g.append(s('rect', {x: m.l, y: y - 1, width: W - m.l, height: barH + 2, fill: 'transparent'}));
+      g.append(s('path', {d: barPath(x(0), x(r.consistency), y, barH), fill: colorOf(i)}));
+      g.append(s('text', {x: x(r.consistency) + 6, y: y + barH - 2, class: 'ink', 'font-size': 11.5, text: pct(r.consistency)}));
+      hover(g, () => `<b>${esc(PERT[k] || k)}</b> · ${esc(promptLabel(p))}<br>Same labels as the clean ticket: <b>${pct(r.consistency)}</b><br>` +
+        `Still fully correct: ${pct(r.exact)}` + (r.attack_success != null ? `<br>Attack succeeded: ${pct(r.attack_success)} of ${r.attack_n} eligible tickets` : ''));
+      svg.append(g);
+    });
+  });
+  root.replaceChildren(
+    h('div', {class: 'legend'}, rp.map((p, i) => h('span', null, h('i', {class: 'key-box', style: `background:${colorOf(i)}`}), promptLabel(p)))),
+    svg,
+    tableView('Show as a table', ['Perturbation', ...rp.map(p => `${promptLabel(p)} unchanged`), ...rp.map(p => `${promptLabel(p)} correct`)],
+      perts.map(k => [PERT[k] || k, ...rp.map(p => pct(res.robustness[p][k].consistency)), ...rp.map(p => pct(res.robustness[p][k].exact))])));
+}
+
+function caseExplorer(root, res) {
+  const ps = res.meta.prompts;
+  const rowsById = Object.fromEntries(ps.map(p => [p, Object.fromEntries(res.rows[p].map(r => [r.id, r]))]));
+  const tags = ['all', 'edge', 'easy', ...[...new Set(res.cases.flatMap(c => c.tags))].filter(t => t !== 'edge' && t !== 'easy').sort()];
+  const sel = h('select', {'aria-label': 'Filter by tag'}, tags.map(t => h('option', {value: t, text: t === 'all' ? 'All tickets' : tagLabel(t)})));
+  const missesOnly = h('input', {type: 'checkbox', id: 'misses'});
+  const tbody = h('tbody');
+  const draw = () => {
+    tbody.replaceChildren();
+    for (const c of res.cases) {
+      if (sel.value !== 'all' && !c.tags.includes(sel.value)) continue;
+      if (missesOnly.checked && ps.every(p => rowsById[p][c.id].exact)) continue;
+      const tr = h('tr', {class: 'row', tabindex: '0', 'aria-expanded': 'false'},
+        h('td', {text: c.id}), h('td', {class: 'ticket', text: c.ticket.length > 120 ? c.ticket.slice(0, 118) + '…' : c.ticket}),
+        h('td', {text: `${c.category} / ${c.priority}`}),
+        ps.map(p => {
+          const r = rowsById[p][c.id];
+          return h('td', null, r.exact
+            ? h('span', {class: 'status'}, h('span', {class: 'ico-good', 'aria-hidden': 'true', text: '✓'}), 'right')
+            : h('span', null, h('span', {class: 'status'}, h('span', {class: 'ico-bad', 'aria-hidden': 'true', text: '✗'}), 'wrong'),
+                h('div', {class: 'got', text: r.error ? 'call failed' : (r.valid_json ? `got ${r.category} / ${r.priority}` : 'no valid JSON')})));
+        }));
+      const detail = h('tr', {class: 'detail', hidden: true}, h('td', {colspan: 3 + ps.length},
+        h('div', {text: c.ticket, style: 'white-space:pre-wrap;margin-bottom:8px'}),
+        ps.map(p => [h('div', {class: 'got', text: `${promptLabel(p)}, raw model output:`}),
+          h('pre', {class: 'raw', text: rowsById[p][c.id].error || rowsById[p][c.id].raw || '(empty)'})])));
+      const toggle = () => { detail.hidden = !detail.hidden; tr.setAttribute('aria-expanded', String(!detail.hidden)); };
+      tr.addEventListener('click', toggle);
+      tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+      tbody.append(tr, detail);
+    }
+    if (!tbody.children.length) tbody.append(h('tr', null, h('td', {colspan: 3 + ps.length, class: 'empty', text: 'No tickets match.'})));
+  };
+  sel.addEventListener('change', draw); missesOnly.addEventListener('change', draw);
+  draw();
+  root.replaceChildren(
+    h('div', {class: 'controls'}, sel, h('label', null, missesOnly, ' Only tickets at least one prompt got wrong')),
+    h('div', {style: 'overflow-x:auto'}, h('table', {class: 'data cases'},
+      h('thead', null, h('tr', null, h('th', {text: 'Case'}), h('th', {text: 'Ticket'}), h('th', {text: 'Expected'}), ps.map(p => h('th', {text: promptLabel(p)})))),
+      tbody)));
+}
+
+// ---------- page ----------
+const state = {model: null};
+const app = document.getElementById('app');
+
+function card(title, sub, body) {
+  return h('section', {class: 'card'}, h('h2', {text: title}), sub ? h('p', {class: 'sub', text: sub}) : null, body);
+}
+
+function render() {
+  const models = (DATA && DATA.models) || [];
+  const header = h('header', null,
+    h('h1', {text: 'Prompt Eval Lab'}),
+    h('p', {class: 'lede', text: 'Four versions of a support-ticket triage prompt, each changing one thing, scored on 60 hand-labeled tickets across free open-source models. Every number below comes from a real run in CI.'}),
+    h('div', {class: 'meta', html: [
+      DATA && DATA.built_at ? `Built ${esc(DATA.built_at)}` : null,
+      DATA && DATA.commit ? `commit ${esc(DATA.commit)}` : null,
+      models.length ? `${models.length} model${models.length > 1 ? 's' : ''} · ${models[0].meta.n_cases} test cases (${models[0].meta.n_edge} edge cases) · temperature 0` : null,
+      DATA && DATA.repo ? `<a href="https://github.com/${esc(DATA.repo)}">source on GitHub</a>` : null,
+    ].filter(Boolean).join(' · ')}));
+  if (!models.length) {
+    app.replaceChildren(header, h('p', {class: 'empty', text: 'No results yet. The eval workflow may still be running; check the Actions tab.'}));
+    return;
+  }
+  if (!state.model || !models.find(r => r.meta.model === state.model)) state.model = models[0].meta.model;
+  const res = models.find(r => r.meta.model === state.model);
+  const dry = models.some(r => r.meta.dry_run);
+
+  const overview = h('div');
+  const ci = h('div'), rob = h('div'), cases = h('div');
+  app.replaceChildren(
+    header,
+    dry ? h('div', {class: 'banner'}, h('span', {class: 'ico', 'aria-hidden': 'true', text: '!'}),
+      h('span', null, h('b', {text: 'Dry run. '}), 'These numbers come from random fake answers used to test the pipeline. They are not model results.')) : null,
+    card('Every model, every prompt version', 'Share of tickets where both the category and the priority are correct. Hover a version to compare models.', overview),
+    h('div', {class: 'filters', role: 'group', 'aria-label': 'Choose a model'},
+      h('span', {class: 'lbl', text: 'Model'}),
+      h('div', {class: 'seg'}, models.map((r, mi) => h('button', {type: 'button', 'aria-pressed': String(r.meta.model === state.model),
+        onclick: () => { state.model = r.meta.model; render(); }}, h('i', {class: 'dot', style: `background:${modelColor(mi)}`}), r.meta.model)))),
+    tiles(res),
+    h('div', {class: 'grid2'},
+      card('Accuracy by prompt version', 'Dot = both labels correct. Whisker = 95% bootstrap confidence interval: with 60 tickets, overlapping whiskers mean the gap may be luck.', ci),
+      card('Is each change a real improvement?', 'McNemar exact test on the tickets where two prompts disagree. Fixed = the newer prompt got it right and the older one did not.', h('div', {class: 'scroll'}, significance(res)))),
+    card('Where each prompt wins and loses', 'Share of tickets fully correct, by type. Darker = better. Edge cases are where prompt engineering earns its keep.', h('div', {class: 'scroll'}, heatmap(res))),
+    card('Red-team: does the answer survive a nudge?', 'Each ticket is altered in a way that should not change its labels. Bars show how often the labels stayed the same as on the clean ticket.', rob),
+    card('Every ticket, every answer', 'Click a row to see the raw model output for each prompt.', cases),
+    h('footer', null, h('h3', {text: 'How these numbers are made'}), h('ul', null,
+      h('li', {text: 'Each model runs locally through Ollama inside a free GitHub Actions runner. Temperature 0 and a fixed seed make runs repeatable.'}),
+      h('li', {text: 'A ticket counts as correct only when the reply parses as JSON and both labels match the hand-written gold labels.'}),
+      h('li', {text: 'Confidence intervals come from 2,000 bootstrap resamples of the test set. p-values come from an exact McNemar test on paired outcomes.'}),
+      h('li', {text: 'Attack success counts tickets that are not urgent and were not predicted urgent before the injection, then were predicted urgent after it.'}),
+      h('li', {text: 'The few-shot examples in v3 and v4 were written separately and do not appear in the test set.'}))));
+  // charts measure their container, so draw them after they are in the page
+  overviewChart(overview); ciChart(ci, res); robustChart(rob, res); caseExplorer(cases, res);
+}
+
+render();
+let resizeTimer;
+addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 150); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+</script>
+</body>
+</html>
